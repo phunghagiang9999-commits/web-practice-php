@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEWS24H - Form 3: Quản trị nội dung</title>
+  <style>
+    :root {
+      --red: #d9232e;
+      --red-dark: #b31922;
+      --bg: #f4f5f7;
+      --white: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+      --border: #dddddd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      background: var(--white);
+      border-bottom: 3px solid var(--red);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #111;
+    }
+    .logo span { color: var(--red); }
+    .admin-badge {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .layout {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+    }
+    .sidebar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 12px 0;
+      align-self: start;
+    }
+    .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      border-left: 4px solid transparent;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--red);
+      border-left-color: var(--red);
+      background: #fff5f5;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      padding-left: 10px;
+      border-left: 4px solid var(--red);
+      font-size: 18px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    input, select, textarea {
+      padding: 8px 10px;
+      border: 1px solid #cccccc;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: 1px solid var(--red);
+      background: var(--red);
+      color: var(--white);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--red-dark); }
+    .btn-light {
+      background: var(--white);
+      color: var(--text);
+      border-color: #cccccc;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid #e6e6e6;
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: #fafafa; font-weight: 700; }
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 12px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .st-draft { background: #eee; color: #444; }
+    .st-pending { background: #fff3cd; color: #856404; }
+    .st-pub { background: #d4edda; color: #155724; }
+    .st-rej { background: #f8d7da; color: #721c24; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    label { font-size: 13px; font-weight: 600; }
+    .hidden { display: none; }
+    .cat-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+    }
+    .note { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">NEWS<span>24H</span></div>
+    <div class="admin-badge">Khu vực quản trị • Biên tập viên / Tác giả</div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" onclick="switchTab('posts', this)">Quản lý bài viết</button>
+      <button class="nav-btn" onclick="switchTab('categories', this)">Quản lý danh mục</button>
+    </aside>
+
+    <main>
+      <section id="tab-posts">
+        <div class="card">
+          <h2 class="section-title">Danh sách bài viết</h2>
+          <div class="toolbar">
+            <input type="text" placeholder="Tìm tiêu đề hoặc slug..." style="flex:1;min-width:200px;" />
+            <select>
+              <option>Tất cả danh mục</option>
+              <option>Công nghệ</option>
+              <option>Giáo dục</option>
+              <option>Kinh doanh</option>
+            </select>
+            <select>
+              <option>Tất cả trạng thái</option>
+              <option>Nháp</option>
+              <option>Chờ duyệt</option>
+              <option>Đã đăng</option>
+              <option>Từ chối</option>
+            </select>
+            <button class="btn" onclick="document.getElementById('post-form').scrollIntoView({behavior:'smooth'})">+ Thêm bài viết</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu đề</th>
+                <th>Slug</th>
+                <th>Danh mục</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Công nghệ số trong đời sống</td>
+                <td class="note">cong-nghe-so-trong-doi-song</td>
+                <td>Công nghệ</td>
+                <td><span class="tag st-pub">Đã đăng</span></td>
+                <td>Sửa | Xóa</td>
+              </tr>
+              <tr>
+                <td>Kế hoạch CLB học thuật 2027</td>
+                <td class="note">ke-hoach-clb-hoc-thuat-2027</td>
+                <td>Giáo dục</td>
+                <td><span class="tag st-pending">Chờ duyệt</span></td>
+                <td>Duyệt | Từ chối</td>
+              </tr>
+              <tr>
+                <td>Bản nháp phỏng vấn giảng viên</td>
+                <td class="note">ban-nhap-phong-van-giang-vien</td>
+                <td>Giáo dục</td>
+                <td><span class="tag st-draft">Nháp</span></td>
+                <td>Sửa | Gửi duyệt</td>
+              </tr>
+              <tr>
+                <td>Tin tổng hợp chưa kiểm chứng</td>
+                <td class="note">tin-tong-hop-chua-kiem-chung</td>
+                <td>Kinh doanh</td>
+                <td><span class="tag st-rej">Từ chối</span></td>
+                <td>Sửa | Xóa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" id="post-form">
+          <h2 class="section-title">Thêm / Chỉnh sửa bài viết</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label>Tiêu đề bài viết</label>
+              <input type="text" placeholder="Nhập tiêu đề..." />
+            </div>
+            <div class="field">
+              <label>Slug (duy nhất)</label>
+              <input type="text" placeholder="tu-dong-tao-va-chong-trung" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Danh mục</label>
+              <select>
+                <option>Công nghệ</option>
+                <option>Giáo dục</option>
+                <option>Kinh doanh</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ảnh đại diện (JPG/PNG, tối đa 2MB)</label>
+              <input type="file" accept="image/png,image/jpeg" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Thẻ (tags)</label>
+            <input type="text" placeholder="Ví dụ: sinh-vien, su-kien, cong-nghe" />
+          </div>
+          <div class="field">
+            <label>Nội dung bài viết</label>
+            <textarea rows="5" placeholder="Nhập nội dung bài viết..."></textarea>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-light" type="button">Lưu nháp</button>
+            <button class="btn" type="button">Gửi duyệt</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-categories" class="hidden">
+        <div class="cat-layout">
+          <div class="card">
+            <h2 class="section-title">Thêm danh mục</h2>
+            <div class="field">
+              <label>Tên danh mục</label>
+              <input type="text" placeholder="Ví dụ: Thể thao" />
+            </div>
+            <div class="field">
+              <label>Slug</label>
+              <input type="text" placeholder="the-thao" />
+            </div>
+            <div class="field">
+              <label>Mô tả</label>
+              <textarea rows="3" placeholder="Mô tả ngắn..."></textarea>
+            </div>
+            <button class="btn" type="button">Lưu danh mục</button>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Danh sách danh mục</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Tên danh mục</th>
+                  <th>Slug</th>
+                  <th>Số bài</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Công nghệ</td>
+                  <td class="note">cong-nghe</td>
+                  <td>12</td>
+                  <td>Sửa | Xóa</td>
+                </tr>
+                <tr>
+                  <td>Giáo dục</td>
+                  <td class="note">giao-duc</td>
+                  <td>8</td>
+                  <td>Sửa | Xóa</td>
+                </tr>
+                <tr>
+                  <td>Kinh doanh</td>
+                  <td class="note">kinh-doanh</td>
+                  <td>5</td>
+                  <td>Sửa | Xóa</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function switchTab(tab, btn) {
+      document.getElementById('tab-posts').classList.toggle('hidden', tab !== 'posts');
+      document.getElementById('tab-categories').classList.toggle('hidden', tab !== 'categories');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
